@@ -1,21 +1,16 @@
 # New Site Prompt Template
 
-Replace `<PLACEHOLDERS>`, paste into Claude Code.
-
----
-
 ## Prompt
 
 install framer motion then make <BUSINESS_NAME> an amazing example static site.
 
-go online and scrape for info on this business in <CITY>. grab REAL images from their storefront, menu, google maps, instagram, their own site. if that's not possible, use good stock photos that fit the vibe. log all sources.
+go online and scrape for info on this business in <CITY> (if no city is given, assume Dearborn, the Detroit metro area, or Ann Arbor, whichever fits the business best). grab REAL images from their storefront, menu, google maps, instagram, their own site. if that's not possible, use good stock photos that fit the vibe. log all sources.
 
 set up seo: hosted on github pages, so set up the deploy action, robots, sitemap, manifest, LocalBusiness structured data, og image generator (logo + big title or tagline only, small text won't render at thumbnail size), full favicon set from one source, SPA 404 fallback. set up theming for <BUSINESS_NAME>, read the content for an idea, be creative. setup the readme, setup the gitignore.
 
 plan then execute, use the frontend skill and superpowers.
 
-repo is jjsites/<REPO_SLUG>
-hosted at jjsites.github.io/<REPO_SLUG>/ temporarily, make it easy to swap the domain later (one place to change).
+the repo slug is this directory's name (run `basename "$PWD"` to get it). repo is jjsites/<slug>, hosted at jjsites.github.io/<slug>/ temporarily, make it easy to swap the domain later (one place to change).
 
 you have final say on the design and content.
 
