@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(*)",
+      "Read",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(curl *)",
+      "Bash(python3)",
+      "Bash(mkdir -p product_pages)",
+      "Bash(read slug *)",
+      "Bash(bash download.sh)"
+    ]
+  }
+}
