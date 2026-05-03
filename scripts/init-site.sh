@@ -26,6 +26,7 @@ add_ignore() {
 
 add_ignore ".claude/"
 add_ignore "todo.md"
+add_ignore "scripts/init-site.sh"
 
 untrack() {
   local path="$1"
@@ -39,6 +40,7 @@ untrack() {
 
 untrack ".claude"
 untrack "todo.md"
+untrack "scripts/init-site.sh"
 
 echo
 echo "done. review with 'git status' and commit when ready."
