@@ -34,6 +34,7 @@ you have final say on the design and content.
 - Custom dropdowns, never raw `<select>`. Smooth open/close, click-outside, Esc, keyboard nav.
 - Polished mobile nav: focus trap, scroll-lock, Esc to close, smooth motion.
 - Logo click smooth-scrolls to the top of home (or routes home then scrolls if elsewhere). Any nav link to the current page smooth-scrolls to the top of that page instead of being a no-op.
+- Keep `#section` fragments out of the URL when scrolling to anchors. The address bar should stay clean.
 - Respect `prefers-reduced-motion` everywhere.
 
 **Content & performance**
