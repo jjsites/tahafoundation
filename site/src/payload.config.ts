@@ -1,5 +1,7 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -11,9 +13,17 @@ import { Departments } from './collections/Departments'
 import { Pages } from './collections/Pages'
 import { Announcements, Courses, Events, Faqs, Instructors, Programs, Semesters } from './collections/Taha'
 import { SiteSettings } from './globals/SiteSettings'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+/**
+ * Local development uses a SQLite file (DATABASE_URL=file:./taha.db).
+ * The live site uses Supabase Postgres (DATABASE_URL=postgresql://...).
+ */
+const databaseUrl = process.env.DATABASE_URL || ''
+const useSqlite = databaseUrl.startsWith('file:')
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -43,7 +53,25 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-  db: sqliteAdapter({ client: { url: process.env.DATABASE_URL || '' } }),
+  db: useSqlite
+    ? sqliteAdapter({
+        client: { url: databaseUrl },
+        migrationDir: path.resolve(dirname, 'migrations-sqlite'),
+      })
+    : postgresAdapter({
+        pool: { connectionString: databaseUrl },
+        migrationDir: path.resolve(dirname, 'migrations'),
+        // Creates the database tables on the first request after a deploy.
+        prodMigrations: migrations,
+      }),
   sharp,
-  plugins: [],
+  plugins: [
+    // Photos and files go to Vercel Blob on the live site; locally they stay in ./media.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      clientUploads: true,
+    }),
+  ],
 })

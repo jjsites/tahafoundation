@@ -523,7 +523,12 @@ async function seed(payload: Payload) {
     },
   })
 
-  /* ---------- staff accounts ---------- */
+  /* ---------- staff accounts (local only: on the live site, create the first admin at /admin) ---------- */
+  if (!(process.env.DATABASE_URL || '').startsWith('file:')) {
+    log('skipping starter logins (live database)')
+    log('done')
+    return
+  }
   log('staff accounts')
   await payload.create({
     collection: 'users',
