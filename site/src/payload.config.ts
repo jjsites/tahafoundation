@@ -61,6 +61,8 @@ export default buildConfig({
     : postgresAdapter({
         pool: { connectionString: databaseUrl },
         migrationDir: path.resolve(dirname, 'migrations'),
+        // Never auto-change the live database schema; only migrations do that.
+        push: false,
         // Creates the database tables on the first request after a deploy.
         prodMigrations: migrations,
       }),
