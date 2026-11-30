@@ -28,14 +28,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__events_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_courses_sessions_day" AS ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday');
   CREATE TYPE "public"."enum_courses_sessions_track" AS ENUM('Homeschool', 'After School', 'Weekend');
-  CREATE TYPE "public"."enum_courses_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum_courses_registration" AS ENUM('open', 'waitlist', 'closed', 'soon');
   CREATE TYPE "public"."enum_courses_category" AS ENUM('Arts', 'Music', 'STEM', 'Language', 'Sports', 'Life Skills', 'Islamic Studies');
   CREATE TYPE "public"."enum_courses_audience" AS ENUM('all', 'boys', 'girls');
+  CREATE TYPE "public"."enum_courses_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__courses_v_version_sessions_day" AS ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday');
   CREATE TYPE "public"."enum__courses_v_version_sessions_track" AS ENUM('Homeschool', 'After School', 'Weekend');
-  CREATE TYPE "public"."enum__courses_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__courses_v_version_category" AS ENUM('Arts', 'Music', 'STEM', 'Language', 'Sports', 'Life Skills', 'Islamic Studies');
   CREATE TYPE "public"."enum__courses_v_version_audience" AS ENUM('all', 'boys', 'girls');
+  CREATE TYPE "public"."enum__courses_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_departments_nav_items_type" AS ENUM('page', 'url');
   CREATE TYPE "public"."enum_departments_social_platform" AS ENUM('Instagram', 'Facebook', 'YouTube', 'X', 'TikTok', 'WhatsApp');
   CREATE TYPE "public"."enum_departments_heading_style" AS ENUM('sans', 'serif');
@@ -620,6 +621,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "media" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"alt" varchar NOT NULL,
+  	"_objectkey" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"url" varchar,
@@ -668,7 +670,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar,
   	"department_id" integer,
   	"semester_id" integer,
-  	"status" "enum_courses_status" DEFAULT 'open',
+  	"status" "enum_courses_registration" DEFAULT 'open',
   	"grades" varchar,
   	"category" "enum_courses_category",
   	"audience" "enum_courses_audience" DEFAULT 'all',
@@ -712,7 +714,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_slug" varchar,
   	"version_department_id" integer,
   	"version_semester_id" integer,
-  	"version_status" "enum__courses_v_version_status" DEFAULT 'open',
+  	"version_status" "enum_courses_registration" DEFAULT 'open',
   	"version_grades" varchar,
   	"version_category" "enum__courses_v_version_category",
   	"version_audience" "enum__courses_v_version_audience" DEFAULT 'all',
@@ -1395,14 +1397,15 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__events_v_version_status";
   DROP TYPE "public"."enum_courses_sessions_day";
   DROP TYPE "public"."enum_courses_sessions_track";
-  DROP TYPE "public"."enum_courses_status";
+  DROP TYPE "public"."enum_courses_registration";
   DROP TYPE "public"."enum_courses_category";
   DROP TYPE "public"."enum_courses_audience";
+  DROP TYPE "public"."enum_courses_status";
   DROP TYPE "public"."enum__courses_v_version_sessions_day";
   DROP TYPE "public"."enum__courses_v_version_sessions_track";
-  DROP TYPE "public"."enum__courses_v_version_status";
   DROP TYPE "public"."enum__courses_v_version_category";
   DROP TYPE "public"."enum__courses_v_version_audience";
+  DROP TYPE "public"."enum__courses_v_version_status";
   DROP TYPE "public"."enum_departments_nav_items_type";
   DROP TYPE "public"."enum_departments_social_platform";
   DROP TYPE "public"."enum_departments_heading_style";

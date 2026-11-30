@@ -68,7 +68,7 @@ export default buildConfig({
   plugins: [
     // Photos and files go to Vercel Blob on the live site; locally they stay in ./media.
     vercelBlobStorage({
-      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      enabled: !useSqlite && Boolean(process.env.BLOB_READ_WRITE_TOKEN),
       collections: { media: true },
       token: process.env.BLOB_READ_WRITE_TOKEN,
       clientUploads: true,

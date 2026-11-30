@@ -112,6 +112,8 @@ export const Courses: CollectionConfig = {
           name: 'status',
           label: 'Registration',
           type: 'select',
+          // Own Postgres type name, so it doesn't clash with the draft/published status.
+          enumName: 'enum_courses_registration',
           defaultValue: 'open',
           options: [
             { label: 'Registration open', value: 'open' },

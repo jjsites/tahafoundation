@@ -1,0 +1,8 @@
+.next
+media
+*.db
+*.db-journal
+.env
+.env*
+node_modules
+test-results
