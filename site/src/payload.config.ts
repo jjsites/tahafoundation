@@ -84,6 +84,39 @@ export default buildConfig({
   // A brand-new empty database (e.g. the live site's first start) gets the website content automatically.
   // No logins are created on the live site: the first visit to /admin asks you to create the admin account.
   onInit: async (payload) => {
+    // Admin login recovery: set ADMIN_EMAIL and ADMIN_PASSWORD in Vercel, redeploy, sign in,
+    // then delete both variables. Creates that admin account, or resets its password.
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+    const adminPassword = process.env.ADMIN_PASSWORD
+    if (adminEmail && adminPassword) {
+      try {
+        const found = await payload.find({
+          collection: 'users',
+          where: { email: { equals: adminEmail } },
+          limit: 1,
+          overrideAccess: true,
+        })
+        if (found.docs[0]) {
+          await payload.update({
+            collection: 'users',
+            id: found.docs[0].id,
+            data: { password: adminPassword, role: 'admin', lockUntil: null, loginAttempts: 0 } as never,
+            overrideAccess: true,
+          })
+          payload.logger.info(`Admin login reset for ${adminEmail}`)
+        } else {
+          await payload.create({
+            collection: 'users',
+            data: { name: 'Administrator', email: adminEmail, password: adminPassword, role: 'admin' },
+            overrideAccess: true,
+          })
+          payload.logger.info(`Admin account created for ${adminEmail}`)
+        }
+      } catch (err) {
+        payload.logger.error({ err, msg: 'Admin login could not be set' })
+      }
+    }
+
     if (process.env.AUTO_SEED === 'false') return
     try {
       const { totalDocs } = await payload.count({ collection: 'departments' })
