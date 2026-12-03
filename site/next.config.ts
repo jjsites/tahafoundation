@@ -8,6 +8,8 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Starter images used to fill an empty database on first start.
+  outputFileTracingIncludes: { '/**': ['./seed-assets/**'] },
   images: {
     localPatterns: [
       {

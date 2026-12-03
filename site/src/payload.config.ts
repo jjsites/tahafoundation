@@ -14,16 +14,21 @@ import { Pages } from './collections/Pages'
 import { Announcements, Courses, Events, Faqs, Instructors, Programs, Semesters } from './collections/Taha'
 import { SiteSettings } from './globals/SiteSettings'
 import { migrations } from './migrations'
+import { seed } from './seed'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 /**
  * Local development uses a SQLite file (DATABASE_URL=file:./taha.db).
- * The live site uses Supabase Postgres (DATABASE_URL=postgresql://...).
+ * The live site uses Postgres: DATABASE_URL or POSTGRES_URL (set by Vercel's Neon integration),
+ * whichever holds a postgres:// address.
  */
-const databaseUrl = process.env.DATABASE_URL || ''
-const useSqlite = databaseUrl.startsWith('file:')
+const isPostgres = (u?: string) => Boolean(u && /^postgres(ql)?:\/\//.test(u))
+const postgresUrl = [process.env.DATABASE_URL, process.env.POSTGRES_URL].find(isPostgres)
+const useSqlite = !postgresUrl
+const databaseUrl = postgresUrl || process.env.DATABASE_URL || 'file:./taha.db'
+export const usingPostgres = !useSqlite
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -76,4 +81,18 @@ export default buildConfig({
       clientUploads: true,
     }),
   ],
+  // A brand-new empty database (e.g. the live site's first start) gets the website content automatically.
+  // No logins are created on the live site: the first visit to /admin asks you to create the admin account.
+  onInit: async (payload) => {
+    if (process.env.AUTO_SEED === 'false') return
+    try {
+      const { totalDocs } = await payload.count({ collection: 'departments' })
+      if (totalDocs === 0) {
+        payload.logger.info('Empty database: loading the website content')
+        await seed(payload, { starterLogins: useSqlite })
+      }
+    } catch (err) {
+      payload.logger.error({ err, msg: 'Website content could not be loaded' })
+    }
+  },
 })

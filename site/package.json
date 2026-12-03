@@ -14,7 +14,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "echo \"no tests\"",
-    "seed": "rm -f taha.db && rm -rf media && cross-env NODE_OPTIONS=--no-deprecation payload run src/seed.ts"
+    "seed": "rm -f taha.db && rm -rf media && cross-env NODE_OPTIONS=--no-deprecation payload run src/seed-cli.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",

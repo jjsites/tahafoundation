@@ -3,13 +3,10 @@
  * Run with: npm run seed   (this wipes the local database first)
  */
 import type { Payload } from 'payload'
-import { getPayload } from 'payload'
 import path from 'path'
-import { fileURLToPath } from 'url'
-import config from './payload.config'
 
-const dirname = path.dirname(fileURLToPath(import.meta.url))
-const asset = (f: string) => path.resolve(dirname, '../seed-assets', f)
+// process.cwd() is the project root (site/) locally and on Vercel.
+const asset = (f: string) => path.resolve(process.cwd(), 'seed-assets', f)
 
 /* ---------- tiny rich-text builder ---------- */
 type Chunk = string | { h: string } | { ul: string[] }
@@ -42,7 +39,7 @@ const rt = (...chunks: Chunk[]) => ({
 
 const url = (label: string, u: string, newTab = false) => ({ label, type: 'url' as const, url: u, newTab })
 
-async function seed(payload: Payload) {
+export async function seed(payload: Payload, opts: { starterLogins: boolean }) {
   const log = (m: string) => payload.logger.info(`seed: ${m}`)
 
   /* ---------- media ---------- */
@@ -524,7 +521,7 @@ async function seed(payload: Payload) {
   })
 
   /* ---------- staff accounts (local only: on the live site, create the first admin at /admin) ---------- */
-  if (!(process.env.DATABASE_URL || '').startsWith('file:')) {
+  if (!opts.starterLogins) {
     log('skipping starter logins (live database)')
     log('done')
     return
@@ -540,7 +537,3 @@ async function seed(payload: Payload) {
   })
   log('done')
 }
-
-const payload = await getPayload({ config })
-await seed(payload)
-process.exit(0)
